@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment: { POSTGRES_USER: kolshi, POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD in .env}", POSTGRES_DB: kolshi }
+    volumes: ["data:/var/lib/postgresql/data"]
+    restart: unless-stopped
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: "host=db user=kolshi password=${DB_PASSWORD} dbname=kolshi sslmode=disable"
+      BRAIN_URL: http://brain:8001
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}"
+      APP_SECRET: "${APP_SECRET:?set APP_SECRET in .env}"
+      TRUST_PROXY: "1"
+      TZ: Asia/Dhaka
+    depends_on: [db]
+    restart: unless-stopped
+  brain:
+    build: ./brain
+    environment: { API_URL: "http://api:8080", APP_SECRET: "${APP_SECRET}" }
+    depends_on: [api]
+    restart: unless-stopped
+  web:
+    build: ./web
+    ports: ["3000:80"]
+    depends_on: [api]
+    restart: unless-stopped
+volumes: { data: {} }
