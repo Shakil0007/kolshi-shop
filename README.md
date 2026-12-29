@@ -1,53 +1,58 @@
-# Shajmaya (সাজমায়া)
+# Shajmaya
 
-Women's sarees, dresses, jewellery and cosmetics shop for Bangladesh.
+Online shop for sarees, dresses, jewellery and cosmetics in Bangladesh. The shop itself is in English and Bangla.
 
-| Folder | কাজ |
+| Folder | What it does |
 |---|---|
-| `app/` | Go: দোকানের পেজ, অর্ডার, tracking, admin API, নিরাপত্তা |
+| `app/` | Go: shop pages, accounts, orders, payments, tracking, admin API, security |
 | `admin/` | React: admin panel |
-| `brain/` | Python: search, মিল আছে এমন পণ্য, বিক্রির পরামর্শ |
-| `docker-compose.yml` | সব একসাথে চালায়, প্রতিদিন backup নেয় |
+| `brain/` | Python: search, related products, sales advice |
+| `docker-compose.yml` | Runs everything and makes a daily database backup |
 
-## চালানো
+## Run it
 
 ```powershell
-copy .env.example .env   # তিনটি password বদলান
+copy .env.example .env
+notepad .env
 docker compose up --build -d
 ```
 
-- দোকান: http://localhost:3000 (বাংলা: http://localhost:3000/bn)
+Change the three passwords in `.env` before the last command.
+
+- Shop: http://localhost:3000 (Bangla: http://localhost:3000/bn)
 - Admin: http://localhost:3000/admin/
 
-## Internet-এ চালু করা
+## Go live
 
-1. একটি Linux server নিন (2 GB RAM), Docker বসান, domain-এর A record server-এর IP-তে দিন (`www`-সহ)।
-2. `.env`-এ `DOMAIN=your-domain.com` ও `BASE_URL=https://your-domain.com` দিন।
-3. `docker compose --profile live up --build -d`। HTTPS নিজে থেকেই চালু হয়।
-4. Admin → Safety থেকে Two-step sign-in চালু করুন।
-5. Google Search Console-এ `https://your-domain.com/sitemap.xml` জমা দিন।
+1. Get a Linux server with 2 GB RAM and install Docker. Point the domain's A records (with and without `www`) to the server's IP.
+2. In `.env`, set `DOMAIN=your-domain.com` and `BASE_URL=https://your-domain.com`.
+3. Run `docker compose --profile live up --build -d`. HTTPS turns on by itself.
+4. Turn on two-step sign-in under Admin > Safety.
+5. Submit `https://your-domain.com/sitemap.xml` in Google Search Console.
 
-## SMS (OTP)
+## SMS codes
 
-`.env`-এ `SMS_API_KEY` দিন। `SMS_PROVIDER=alpha` মানে sms.net.bd, `bulksmsbd` মানে bulksmsbd.net (এতে `SMS_SENDER`-ও লাগে)। খালি থাকলে শুধু `http://localhost`-এ কোড পেজেই দেখায়, live দোকানে নতুন কেউ register করতে পারে না।
+Set `SMS_API_KEY` in `.env`. `SMS_PROVIDER=alpha` uses sms.net.bd. `SMS_PROVIDER=bulksmsbd` uses bulksmsbd.net and also needs `SMS_SENDER`.
 
-## Payment
+While the key is empty, codes show on the page, but only on `http://localhost`. On a live shop, nobody new can register until the key is set.
 
-Admin → Payments-এ bKash, Nagad, Rocket বা bank account যোগ করুন। ক্রেতা transaction ID দিলে সেখানেই আসে। নিজের statement-এ মিলিয়ে approve করলে অর্ডার confirm হয়। ২৪ ঘণ্টায় payment না এলে অর্ডার বাতিল হয়ে stock ফিরে আসে।
+## Payments
+
+Add bKash, Nagad, Rocket or bank accounts under Admin > Payments. Buyers send the money and enter the transaction ID, which appears there. Compare it with your own statement, then approve it to confirm the order. Orders not paid within 24 hours are cancelled and their stock is returned.
 
 ## Pathao
 
-`.env`-এ `PATHAO_*` মান দিন। Pathao merchant panel-এ webhook URL দিন: `https://your-domain.com/hooks/pathao`, আর secret হিসেবে `PATHAO_WEBHOOK_SECRET` (১৬+ অক্ষর)। Pathao আলাদা integration secret দিলে সেটা `PATHAO_INTEGRATION_SECRET`-এ দিন। আগে একটি ছোট অর্ডার দিয়ে পরীক্ষা করুন।
+Set the `PATHAO_*` values in `.env`. In the Pathao merchant panel, set the webhook URL to `https://your-domain.com/hooks/pathao` and use `PATHAO_WEBHOOK_SECRET` (16 characters or more) as the secret. If Pathao gives you a separate integration secret, put it in `PATHAO_INTEGRATION_SECRET`. Test with one small order first.
 
-## দরকারি command
+## Useful commands
 
-| কাজ | Command |
+| Task | Command |
 |---|---|
-| বন্ধ, data থাকে | `docker compose down` |
-| সমস্যা দেখা | `docker compose logs --tail 50 app` |
-| Admin password ভুলে গেলে | `.env`-এ নতুন `ADMIN_PASSWORD` দিয়ে `docker compose run --rm app reset-admin` |
-| Backup ফেরানো | `docker compose cp backups/shop-DATE.dump db:/tmp/b.dump` তারপর `docker compose exec db pg_restore -U shajmaya -d shajmaya --clean /tmp/b.dump` |
+| Stop, keeping all data | `docker compose down` |
+| See what went wrong | `docker compose logs --tail 50 app` |
+| Reset a forgotten admin password | Set a new `ADMIN_PASSWORD` in `.env`, then `docker compose run --rm app reset-admin` |
+| Restore a backup | `docker compose cp backups/shop-DATE.dump db:/tmp/b.dump`, then `docker compose exec db pg_restore -U shajmaya -d shajmaya --clean /tmp/b.dump` |
 
-`docker compose down -v` চালাবেন না: সব অর্ডার মুছে যায়। `backups/` ও `.env`-এ গোপন তথ্য থাকে, কোথাও upload করবেন না। পণ্যের ছবি `photos` volume-এ থাকে, সেটার backup আলাদা রাখুন।
+Never run `docker compose down -v`: it deletes every order. `.env` and `backups/` hold private data, so never upload them. Product photos live in the `photos` volume and need their own backup.
 
-Fonts: Tiro Bangla ও Hind Siliguri, SIL Open Font License।
+Fonts: Tiro Bangla and Hind Siliguri, SIL Open Font License.
