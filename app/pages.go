@@ -6,6 +6,7 @@ import (
 	"embed"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -112,9 +113,40 @@ func (p Page) Clock(t time.Time) string {
 }
 func (p Page) Name(x Product) string { return p.T(x.En, x.Bn) }
 func (p Page) From(o string) string  { return p.T(o, originBn[o]) }
-func (p Page) Budgets() []int        { return []int{1000, 2500, 5000, 8000, 12000} }
-func (p Page) Cats() []Cat           { return cats }
-func (p Page) Flags() [][3]string    { return flagNames }
+func (p Page) PayWord(s string) string {
+	switch s {
+	case "cod":
+		return p.T("Cash on delivery", "ক্যাশ অন ডেলিভারি")
+	case "unpaid":
+		return p.T("Payment needed", "পেমেন্ট বাকি")
+	case "review":
+		return p.T("Payment being checked", "পেমেন্ট যাচাই হচ্ছে")
+	case "paid":
+		return p.T("Paid", "পেমেন্ট হয়েছে")
+	case "rejected":
+		return p.T("Payment not found", "পেমেন্ট পাওয়া যায়নি")
+	}
+	return p.T("Refunded", "টাকা ফেরত হয়েছে")
+}
+func (p Page) Slot(s string) string {
+	switch s {
+	case "morning":
+		return p.T("Morning, 9 to 12", "সকাল, ৯টা থেকে ১২টা")
+	case "afternoon":
+		return p.T("Afternoon, 12 to 5", "দুপুর, ১২টা থেকে ৫টা")
+	case "evening":
+		return p.T("Evening, 5 to 9", "সন্ধ্যা, ৫টা থেকে ৯টা")
+	}
+	return p.T("Any time", "যেকোনো সময়")
+}
+func (p Page) Slots() []string { return []string{"any", "morning", "afternoon", "evening"} }
+func (p Page) Twice() []int    { return []int{0, 1} }
+func (p Page) Dyes() [][3]string {
+	return [][3]string{{"#c4175c", "Rani pink", "রানি গোলাপি"}, {"#0a6a74", "Peacock", "ময়ূরকণ্ঠী"}, {"#0f6b4c", "Emerald", "পান্না সবুজ"}, {"#7d1230", "Maroon", "মেরুন"}, {"#33408f", "Indigo", "ইন্ডিগো"}, {"#c9701a", "Marigold", "গাঁদা"}}
+}
+func (p Page) Budgets() []int     { return []int{1000, 2500, 5000, 8000, 12000} }
+func (p Page) Cats() []Cat        { return cats }
+func (p Page) Flags() [][3]string { return flagNames }
 func (p Page) Step(s string) string {
 	for _, x := range steps {
 		if x[0] == s {
@@ -250,7 +282,14 @@ func (a *App) home(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	p.Data = map[string]any{"New": pick("new", 8), "Bridal": pick("bridal", 4), "Offer": pick("offer", 8), "Covers": covers}
+	looks := [][]Product{{}, {}, {}}
+	for _, x := range s.Live {
+		i, ok := map[string]int{"saree": 0, "jewellery": 1, "cosmetics": 2}[x.Cat]
+		if ok && len(looks[i]) < 10 && x.Stock() > 0 {
+			looks[i] = append(looks[i], x)
+		}
+	}
+	p.Data = map[string]any{"New": pick("new", 8), "Bridal": pick("bridal", 4), "Offer": pick("offer", 8), "Covers": covers, "Looks": looks}
 	p.LD = []any{map[string]any{"@context": "https://schema.org", "@type": "OnlineStore", "name": "Shajmaya", "url": p.Base, "areaServed": "BD", "currenciesAccepted": "BDT"},
 		map[string]any{"@context": "https://schema.org", "@type": "WebSite", "name": "Shajmaya", "url": p.Base}}
 	a.render(w, r, 200, "home", p)
@@ -348,26 +387,62 @@ func (a *App) product(w http.ResponseWriter, r *http.Request) {
 	a.render(w, r, 200, "product", p)
 }
 
-func (a *App) simple(name, en, bn string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		p := a.page(r)
-		p.Title, p.NoIndex = p.T(en, bn)+" | Shajmaya", true
-		if name == "checkout" {
-			p.Data = districts
-		}
-		if name == "account" {
-			c, err := r.Cookie("buyer")
-			os := []Order{}
-			if err == nil {
-				if os, err = a.store.orders(r.Context(), `WHERE o.id IN(SELECT order_id FROM buyer_orders WHERE buyer=$1)`, hash(c.Value)); err != nil {
-					fail(w, err)
-					return
-				}
-			}
-			p.Data = os
-		}
-		a.render(w, r, 200, name, p)
+func (a *App) private(r *http.Request, en, bn string) Page {
+	p := a.page(r)
+	p.Title, p.NoIndex = p.T(en, bn)+" | Shajmaya", true
+	return p
+}
+func (a *App) authPage(w http.ResponseWriter, r *http.Request) {
+	p := a.private(r, "Your account", "আপনার অ্যাকাউন্ট")
+	if a.user(r) != nil {
+		http.Redirect(w, r, p.U("/account"), 302)
+		return
 	}
+	p.Data = strings.Trim(r.URL.Path, "/")
+	a.render(w, r, 200, "auth", p)
+}
+func (a *App) trackPage(w http.ResponseWriter, r *http.Request) {
+	a.render(w, r, 200, "track", a.private(r, "Track an order", "অর্ডার খুঁজুন"))
+}
+func (a *App) checkoutPage(w http.ResponseWriter, r *http.Request, u *Customer) {
+	p := a.private(r, "Checkout", "চেকআউট")
+	as, e1 := a.store.addresses(r.Context(), u.ID)
+	ps, e2 := a.store.payAccounts(r.Context(), false)
+	cod, e3 := a.store.codOn(r.Context())
+	if err := errors.Join(e1, e2, e3); err != nil {
+		fail(w, err)
+		return
+	}
+	p.Data = map[string]any{"U": u, "Addresses": as, "Pay": ps, "COD": cod, "Districts": districts, "Hours": payHours}
+	a.render(w, r, 200, "checkout", p)
+}
+func (a *App) accountPage(w http.ResponseWriter, r *http.Request, u *Customer) {
+	p := a.private(r, "My account", "আমার অ্যাকাউন্ট")
+	tab := r.PathValue("tab")
+	if tab != "" && tab != "details" && tab != "addresses" {
+		a.missing(w, r)
+		return
+	}
+	os, e1 := a.store.orders(r.Context(), `WHERE customer_id=$1`, u.ID)
+	as, e2 := a.store.addresses(r.Context(), u.ID)
+	if err := errors.Join(e1, e2); err != nil {
+		fail(w, err)
+		return
+	}
+	open, spent, due := 0, 0, 0
+	for _, o := range os {
+		if _, live := rank[o.Status]; live && o.Status != "delivered" {
+			open++
+		}
+		if o.Status == "delivered" {
+			spent += o.Total
+		}
+		if o.Status == "placed" && (o.PayStatus == "unpaid" || o.PayStatus == "rejected") {
+			due++
+		}
+	}
+	p.Data = map[string]any{"U": u, "Tab": tab, "Orders": os, "Addresses": as, "Districts": districts, "Open": open, "Spent": spent, "Due": due}
+	a.render(w, r, 200, "account", p)
 }
 
 func (a *App) orderPage(w http.ResponseWriter, r *http.Request) {
@@ -376,10 +451,12 @@ func (a *App) orderPage(w http.ResponseWriter, r *http.Request) {
 		a.missing(w, r)
 		return
 	}
-	p := a.page(r)
-	p.Title, p.NoIndex = p.T("Your order ", "আপনার অর্ডার ")+o.ID, true
+	p := a.private(r, "Order "+o.ID, "অর্ডার "+o.ID)
 	w.Header().Set("Referrer-Policy", "no-referrer") // the secret link never leaks to a courier site
-	p.Data = map[string]any{"O": o, "Steps": steps[:7], "At": rank[o.Status]}
+	u := a.user(r)
+	mine := u != nil && u.ID == o.CustomerID
+	p.Data = map[string]any{"O": o, "Steps": steps[:7], "At": rank[o.Status], "Mine": mine, "Due": o.Status == "placed" && (o.PayStatus == "unpaid" || o.PayStatus == "rejected"),
+		"CanCancel": mine && o.Status == "placed" && o.PayStatus != "review" && o.PayStatus != "paid", "By": o.At.Add(payHours * time.Hour)}
 	a.render(w, r, 200, "order", p)
 }
 

@@ -27,6 +27,14 @@ docker compose up --build -d
 4. Admin → Safety থেকে Two-step sign-in চালু করুন।
 5. Google Search Console-এ `https://your-domain.com/sitemap.xml` জমা দিন।
 
+## SMS (OTP)
+
+`.env`-এ `SMS_API_KEY` দিন। `SMS_PROVIDER=alpha` মানে sms.net.bd, `bulksmsbd` মানে bulksmsbd.net (এতে `SMS_SENDER`-ও লাগে)। খালি থাকলে শুধু `http://localhost`-এ কোড পেজেই দেখায়, live দোকানে নতুন কেউ register করতে পারে না।
+
+## Payment
+
+Admin → Payments-এ bKash, Nagad, Rocket বা bank account যোগ করুন। ক্রেতা transaction ID দিলে সেখানেই আসে। নিজের statement-এ মিলিয়ে approve করলে অর্ডার confirm হয়। ২৪ ঘণ্টায় payment না এলে অর্ডার বাতিল হয়ে stock ফিরে আসে।
+
 ## Pathao
 
 `.env`-এ `PATHAO_*` মান দিন। Pathao merchant panel-এ webhook URL দিন: `https://your-domain.com/hooks/pathao`, আর secret হিসেবে `PATHAO_WEBHOOK_SECRET` (১৬+ অক্ষর)। Pathao আলাদা integration secret দিলে সেটা `PATHAO_INTEGRATION_SECRET`-এ দিন। আগে একটি ছোট অর্ডার দিয়ে পরীক্ষা করুন।

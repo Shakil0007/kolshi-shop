@@ -235,7 +235,7 @@ func (a *App) adminRoutes(m *http.ServeMux) {
 		for _, c := range a.couriers {
 			cs = append(cs, map[string]any{"name": c.Name(), "auto": c.Auto()})
 		}
-		send(w, map[string]any{"twoStep": on, "couriers": cs, "kinds": artKinds, "motifs": motifs, "https": a.https}, err)
+		send(w, map[string]any{"twoStep": on, "couriers": cs, "kinds": artKinds, "motifs": motifs, "https": a.https, "sms": a.sms != nil, "local": a.local}, err)
 	})
 
 	// ---- sign-in safety ----
@@ -437,6 +437,8 @@ func (a *App) adminRoutes(m *http.ServeMux) {
 		a.audit(r, "warehouse added", in.Name)
 		send(w, true, err)
 	})
+
+	a.paymentAdmin(api)
 
 	// ---- orders and delivery ----
 	api("GET /orders", func(w http.ResponseWriter, r *http.Request) {

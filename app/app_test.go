@@ -103,8 +103,32 @@ func TestPathao(t *testing.T) { // against a pretend Pathao server
 	}))
 	defer s.Close()
 	p := &pathao{base: s.URL, store: 7, client: s.Client()}
-	id, err := p.Book(t.Context(), Order{ID: "SM1", Total: 2570, Address: "House 1", District: "Dhaka", Lines: []OrderLine{{Qty: 2}}})
+	id, err := p.Book(t.Context(), Order{ID: "SM1", Total: 2570, PayStatus: "cod", Address: "House 1", District: "Dhaka", Lines: []OrderLine{{Qty: 2}}})
 	if err != nil || id != "DX1" || got["amount_to_collect"] != 2570.0 || got["item_quantity"] != 2.0 {
 		t.Fatal(id, err, got)
+	}
+}
+
+func TestSMS(t *testing.T) { // against pretend gateways
+	var got string
+	answer := `{"error":0}`
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.FormValue("to") + r.FormValue("number")
+		w.Write([]byte(answer))
+	}))
+	defer s.Close()
+	if err := (alphaSMS{s.URL, "k", s.Client()}).Send(t.Context(), "01712345678", "hi"); err != nil || got != "8801712345678" {
+		t.Fatal(err, got)
+	}
+	answer = `{"error":405}`
+	if (alphaSMS{s.URL, "k", s.Client()}).Send(t.Context(), "01712345678", "hi") == nil {
+		t.Fatal("a refused message counted as sent")
+	}
+	answer = `{"response_code":202}`
+	if err := (bulkSMSBD{s.URL, "k", "S", s.Client()}).Send(t.Context(), "01712345678", "hi"); err != nil {
+		t.Fatal(err)
+	}
+	if (Order{PayStatus: "paid", Total: 9}).Collect() != 0 {
+		t.Fatal("a paid order would be charged twice")
 	}
 }

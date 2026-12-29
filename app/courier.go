@@ -99,11 +99,19 @@ func (p *pathao) Book(ctx context.Context, o Order) (string, error) {
 	err := p.post(ctx, "/aladdin/api/v1/orders", p.token, map[string]any{
 		"store_id": p.store, "merchant_order_id": o.ID, "recipient_name": o.Name, "recipient_phone": o.Phone,
 		"recipient_address": o.Address + ", " + o.District, "delivery_type": 48, "item_type": 2,
-		"special_instruction": o.Note, "item_quantity": n, "item_weight": 0.5, "amount_to_collect": o.Total}, &out)
+		"special_instruction": o.Note, "item_quantity": n, "item_weight": 0.5, "amount_to_collect": o.Collect()}, &out)
 	if err == nil && out.Data.ID == "" {
 		err = errors.New("pathao: no consignment id")
 	}
 	return out.Data.ID, err
+}
+
+// Collect is what the rider takes in cash: nothing if the order is already paid
+func (o Order) Collect() int {
+	if o.PayStatus == "cod" {
+		return o.Total
+	}
+	return 0
 }
 
 func newCouriers(env func(string, string) string) []Courier {

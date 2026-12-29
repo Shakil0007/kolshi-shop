@@ -22,7 +22,8 @@ type App struct {
 	store                                      *Store
 	base, brain, secret, phone, whatsapp, data string
 	hookSecret, hookReply                      string
-	https                                      bool
+	https, local                               bool
+	sms                                        SMS
 	client                                     *http.Client
 	limits                                     limiter
 	couriers                                   []Courier
@@ -85,8 +86,8 @@ func (a *App) ask(ctx context.Context, path string) ([]byte, error) {
 // ---- the shop API ----
 var phoneRE = regexp.MustCompile(`^01[3-9]\d{8}$`)
 
-func cleanPhone(s string) string {
-	d := strings.Map(func(r rune) rune {
+func cleanDigits(s string) string {
+	return strings.Map(func(r rune) rune {
 		if r >= '০' && r <= '৯' {
 			return r - '০' + '0'
 		}
@@ -95,6 +96,9 @@ func cleanPhone(s string) string {
 		}
 		return -1
 	}, s)
+}
+func cleanPhone(s string) string {
+	d := cleanDigits(s)
 	if len(d) == 13 {
 		d = strings.TrimPrefix(d, "88")
 	}
@@ -154,40 +158,48 @@ func (a *App) suggest(w http.ResponseWriter, r *http.Request) {
 	reply(w, 200, out)
 }
 
-// buyer gives this device a random secret, so "My orders" works without a password
-func (a *App) buyer(w http.ResponseWriter, r *http.Request) string {
-	if c, err := r.Cookie("buyer"); err == nil && len(c.Value) == 43 {
-		return hash(c.Value)
-	}
-	v := token(32)
-	http.SetCookie(w, &http.Cookie{Name: "buyer", Value: v, Path: "/", MaxAge: 365 * 86400, HttpOnly: true, Secure: a.https, SameSite: http.SameSiteLaxMode})
-	return hash(v)
-}
-
-func (a *App) order(w http.ResponseWriter, r *http.Request) {
+func (a *App) order(w http.ResponseWriter, r *http.Request, u *Customer) {
 	var in OrderIn
 	if !read(w, r, &in) {
 		return
 	}
-	in.Name, in.Address, in.Note = strings.TrimSpace(in.Name), strings.TrimSpace(in.Address), strings.TrimSpace(in.Note)
-	in.Phone, in.Coupon = cleanPhone(in.Phone), strings.ToUpper(strings.TrimSpace(in.Coupon))
-	switch {
-	case in.Website != "":
-		fail(w, UserError{"empty"})
-	case !between(in.Name, 3, 80):
-		fail(w, UserError{"name"})
-	case !phoneRE.MatchString(in.Phone):
-		fail(w, UserError{"phone"})
-	case !isDistrict[in.District]:
-		fail(w, UserError{"district"})
-	case !between(in.Address, 10, 200) || !between(in.Note, 0, 200) || !between(in.Coupon, 0, 30):
-		fail(w, UserError{"address"})
-	case !between(in.Key, 16, 64):
-		fail(w, UserError{"key"})
-	default:
-		t, err := a.store.place(r.Context(), in, a.buyer(w, r))
-		send(w, map[string]string{"url": "/o/" + t}, err)
+	d := Address{Name: in.Name, Phone: in.Phone, District: in.District, Thana: in.Thana, Address: in.Address, Landmark: in.Landmark, Postcode: in.Postcode}
+	err := d.check()
+	in.Note, in.GiftNote, in.Coupon = strings.TrimSpace(in.Note), strings.TrimSpace(in.GiftNote), strings.ToUpper(strings.TrimSpace(in.Coupon))
+	if in.AltPhone != "" {
+		in.AltPhone = cleanPhone(in.AltPhone)
 	}
+	if in.Place != "office" {
+		in.Place = "home"
+	}
+	if in.Slot != "morning" && in.Slot != "afternoon" && in.Slot != "evening" {
+		in.Slot = "any"
+	}
+	switch {
+	case err != nil:
+	case in.Website != "":
+		err = UserError{"empty"}
+	case in.AltPhone != "" && !phoneRE.MatchString(in.AltPhone):
+		err = UserError{"altPhone"}
+	case !between(in.Note, 0, 200) || !between(in.Coupon, 0, 30):
+		err = UserError{"note"}
+	case !between(in.GiftNote, 0, 150):
+		err = UserError{"giftNote"}
+	case !in.Agree:
+		err = UserError{"agree"}
+	case !between(in.Key, 16, 64):
+		err = UserError{"key"}
+	}
+	t := ""
+	if err == nil {
+		in.Name, in.Phone, in.Thana, in.Landmark, in.Postcode = d.Name, d.Phone, d.Thana, d.Landmark, d.Postcode
+		in.Address = d.Address + ", " + d.Thana
+		if !in.Gift {
+			in.GiftNote = ""
+		}
+		t, err = a.store.place(r.Context(), in, u)
+	}
+	send(w, map[string]string{"url": "/o/" + t}, err)
 }
 
 // track needs the phone number as well, so nobody can read other people's orders by guessing ids
@@ -197,9 +209,6 @@ func (a *App) track(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	o, err := a.store.one(r.Context(), `WHERE o.id=$1 AND phone=$2`, strings.ToUpper(strings.TrimSpace(in.ID)), cleanPhone(in.Phone))
-	if err == nil {
-		_, err = a.store.db.ExecContext(r.Context(), `INSERT INTO buyer_orders VALUES($1,$2) ON CONFLICT DO NOTHING`, a.buyer(w, r), o.ID)
-	}
 	send(w, map[string]string{"url": "/o/" + o.Token}, err)
 }
 
@@ -212,12 +221,17 @@ func (a *App) routes() http.Handler {
 	m.HandleFunc("GET /c/{cat}", a.list)
 	m.HandleFunc("GET /p/{id}", a.product)
 	m.HandleFunc("GET /guide/{slug}", a.guide)
-	m.HandleFunc("GET /checkout", a.simple("checkout", "Checkout", "চেকআউট"))
-	m.HandleFunc("GET /account", a.simple("account", "My orders", "আমার অর্ডার"))
+	m.HandleFunc("GET /checkout", a.memberPage(a.checkoutPage))
+	m.HandleFunc("GET /account", a.memberPage(a.accountPage))
+	m.HandleFunc("GET /account/{tab}", a.memberPage(a.accountPage))
+	m.HandleFunc("GET /login", a.authPage)
+	m.HandleFunc("GET /register", a.authPage)
+	m.HandleFunc("GET /forgot", a.authPage)
+	m.HandleFunc("GET /track", a.trackPage)
 	m.HandleFunc("GET /o/{token}", a.limit("o", 120, a.orderPage))
 	m.HandleFunc("GET /sitemap.xml", a.sitemap)
 	m.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
-		io.WriteString(w, "User-agent: *\nDisallow: /api/\nDisallow: /admin/\n\nSitemap: "+a.base+"/sitemap.xml\n")
+		io.WriteString(w, "User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /account\nDisallow: /checkout\n\nSitemap: "+a.base+"/sitemap.xml\n")
 	})
 	m.HandleFunc("GET /art/{file}", func(w http.ResponseWriter, r *http.Request) {
 		x, ok := a.store.snap.Load().ByID[strings.TrimSuffix(r.PathValue("file"), ".svg")]
@@ -256,7 +270,10 @@ func (a *App) routes() http.Handler {
 	})
 	m.HandleFunc("GET /api/suggest", a.limit("suggest", 120, a.suggest))
 	m.HandleFunc("POST /api/quote", a.limit("quote", 180, a.quote))
-	m.HandleFunc("POST /api/order", a.limit("order", 6, a.order))
+	m.HandleFunc("POST /api/order", a.limit("order", 6, a.member(a.order)))
+	m.HandleFunc("POST /api/pay/{token}", a.limit("pay", 6, a.member(a.pay)))
+	m.HandleFunc("POST /api/cancel/{token}", a.limit("pay", 6, a.member(a.cancelMine)))
+	a.accountRoutes(m)
 	m.HandleFunc("POST /api/track", a.limit("track", 10, a.track))
 	m.HandleFunc("POST /hooks/pathao", a.limit("hook", 300, a.pathaoHook))
 	a.adminRoutes(m)
@@ -289,6 +306,10 @@ func main() {
 		log.Fatal("BASE_URL must look like https://your-domain.com")
 	}
 	a.https = u.Scheme == "https"
+	a.local = u.Hostname() == "localhost" && !a.https
+	if a.sms = newSMS(env); a.sms == nil {
+		log.Print("No SMS account set. ", map[bool]string{true: "Test mode: codes show on the page.", false: "New customers cannot register until SMS_API_KEY is set."}[a.local])
+	}
 	if len(a.secret) < 32 {
 		log.Fatal("Set APP_SECRET (32+ characters) in the .env file")
 	}
@@ -324,6 +345,7 @@ func main() {
 	go func() {
 		log.Fatal((&http.Server{Addr: ":" + env("PRIVATE_PORT", "8081"), Handler: in, ReadHeaderTimeout: 5 * time.Second}).ListenAndServe())
 	}()
+	go a.housekeeping()
 	srv := &http.Server{Addr: ":" + env("PORT", "8080"), Handler: a.routes(), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 30 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 90 * time.Second, MaxHeaderBytes: 32 << 10}
 	log.Print("Shajmaya on ", srv.Addr, " for ", a.base)
 	log.Fatal(srv.ListenAndServe())

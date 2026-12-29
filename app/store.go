@@ -73,6 +73,14 @@ func (p Product) Stock() (n int) {
 	}
 	return
 }
+func (p Product) First() int { // the first size that can be bought
+	for i, z := range p.Sizes {
+		if z.Stock > 0 {
+			return i
+		}
+	}
+	return 0
+}
 func (p Product) Has(f string) bool {
 	for _, x := range p.Flags {
 		if x == f {
@@ -93,6 +101,18 @@ type Item struct {
 	Size int    `json:"size"`
 	Qty  int    `json:"qty"`
 }
+
+// Extra holds the finer delivery wishes.
+type Extra struct {
+	Thana    string `json:"thana"`
+	Landmark string `json:"landmark"`
+	Postcode string `json:"postcode"`
+	AltPhone string `json:"altPhone"`
+	Place    string `json:"place"` // home or office
+	Slot     string `json:"slot"`  // any, morning, afternoon or evening
+	Gift     bool   `json:"gift"`
+	GiftNote string `json:"giftNote"`
+}
 type OrderIn struct {
 	Items    []Item `json:"items"`
 	District string `json:"district"`
@@ -102,7 +122,10 @@ type OrderIn struct {
 	Address  string `json:"address"`
 	Note     string `json:"note"`
 	Key      string `json:"key"`
+	Pay      string `json:"pay"`     // cod, or the number of a payment account
 	Website  string `json:"website"` // a trap: people never see this field, bots fill it in
+	Agree    bool   `json:"agree"`
+	Extra
 }
 type OrderLine struct {
 	ID    string `json:"id"`
@@ -143,6 +166,12 @@ type Order struct {
 	At          time.Time   `json:"at"`
 	Lines       []OrderLine `json:"lines"`
 	Events      []Event     `json:"events"`
+	CustomerID  int         `json:"customerId"`
+	Email       string      `json:"email"`
+	Extra       Extra       `json:"extra"`
+	PayStatus   string      `json:"payStatus"` // cod, unpaid, review, paid, rejected or refunded
+	PayTo       PayAccount  `json:"payTo"`
+	Payments    []Payment   `json:"payments"`
 }
 
 // UserError is safe to show to a shopper.
@@ -314,7 +343,7 @@ func newID() string {
 
 // place saves the order and takes the stock in one transaction: both happen or neither does.
 // Prices always come from the database, never from the browser.
-func (s *Store) place(ctx context.Context, in OrderIn, buyer string) (tok string, err error) {
+func (s *Store) place(ctx context.Context, in OrderIn, u *Customer) (tok string, err error) {
 	items := append([]Item{}, in.Items...)
 	if len(items) == 0 || len(items) > 40 {
 		return "", UserError{"empty"}
@@ -324,21 +353,36 @@ func (s *Store) place(ctx context.Context, in OrderIn, buyer string) (tok string
 		return items[a].ID < items[b].ID || items[a].ID == items[b].ID && items[a].Size < items[b].Size
 	})
 	err = s.tx(ctx, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, in.Phone); err != nil {
+		if _, err := tx.ExecContext(ctx, `SELECT pg_advisory_xact_lock($1)`, u.ID); err != nil {
 			return err
 		}
 		// the same key sent twice (double tap, slow network) returns the first order
-		err := tx.QueryRowContext(ctx, `SELECT token FROM orders WHERE idem=$1 AND phone=$2`, in.Key, in.Phone).Scan(&tok)
+		err := tx.QueryRowContext(ctx, `SELECT token FROM orders WHERE idem=$1 AND customer_id=$2`, in.Key, u.ID).Scan(&tok)
 		if err == nil || !errors.Is(err, sql.ErrNoRows) {
 			return err
 		}
 		var recent int
-		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM orders WHERE phone=$1 AND created_at>now()-interval '1 hour'`, in.Phone).Scan(&recent); err != nil {
+		if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM orders WHERE customer_id=$1 AND created_at>now()-interval '1 hour'`, u.ID).Scan(&recent); err != nil {
 			return err
 		}
 		if recent >= 5 {
 			return UserError{"many"}
 		}
+		payID, payStatus := sql.NullInt64{}, "cod"
+		if in.Pay == "cod" {
+			if on, err := s.codOn(ctx); err != nil || !on {
+				return errors.Join(err, UserError{"pay"})
+			}
+		} else {
+			payStatus = "unpaid"
+			err := tx.QueryRowContext(ctx, `SELECT id FROM pay_accounts WHERE id::text=$1 AND active`, in.Pay).Scan(&payID)
+			if errors.Is(err, sql.ErrNoRows) {
+				return UserError{"pay"}
+			} else if err != nil {
+				return err
+			}
+		}
+		extra, _ := json.Marshal(in.Extra)
 		var ls []Line
 		var ols []OrderLine
 		lead := 0
@@ -365,8 +409,8 @@ func (s *Store) place(ctx context.Context, in OrderIn, buyer string) (tok string
 		a, b := eta(time.Now(), in.District, lead)
 		id := newID()
 		tok = token(24)
-		if _, err = tx.ExecContext(ctx, `INSERT INTO orders(id,token,idem,name,phone,district,address,note,coupon,sub,off,ship,total,eta_from,eta_to,warehouse_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,(SELECT min(id) FROM warehouses WHERE active))`,
-			id, tok, in.Key, in.Name, in.Phone, in.District, in.Address, in.Note, in.Coupon, q.Sub, q.Off, *q.Ship, q.Total, a, b); err != nil {
+		if _, err = tx.ExecContext(ctx, `INSERT INTO orders(id,token,idem,name,phone,district,address,note,coupon,sub,off,ship,total,eta_from,eta_to,customer_id,email,extra,pay_id,pay_status,warehouse_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,(SELECT min(id) FROM warehouses WHERE active))`,
+			id, tok, in.Key, in.Name, in.Phone, in.District, in.Address, in.Note, in.Coupon, q.Sub, q.Off, *q.Ship, q.Total, a, b, u.ID, u.Email, string(extra), payID, payStatus); err != nil {
 			return err
 		}
 		for _, l := range ols {
@@ -377,10 +421,7 @@ func (s *Store) place(ctx context.Context, in OrderIn, buyer string) (tok string
 				return err
 			}
 		}
-		if _, err = tx.ExecContext(ctx, `INSERT INTO events(order_id,status) VALUES($1,'placed')`, id); err != nil {
-			return err
-		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO buyer_orders VALUES($1,$2)`, buyer, id)
+		_, err = tx.ExecContext(ctx, `INSERT INTO events(order_id,status) VALUES($1,'placed')`, id)
 		return err
 	})
 	if err == nil {
@@ -390,11 +431,13 @@ func (s *Store) place(ctx context.Context, in OrderIn, buyer string) (tok string
 }
 
 func (s *Store) orders(ctx context.Context, where string, args ...any) ([]Order, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT o.id,token,o.name,phone,district,address,note,coupon,sub,off,ship,total,status,coalesce(warehouse_id,0),coalesce(w.name||', '||w.city,''),
+	rows, err := s.db.QueryContext(ctx, `SELECT o.id,token,o.name,phone,district,address,o.note,coupon,sub,off,ship,total,status,coalesce(warehouse_id,0),coalesce(w.name||', '||w.city,''),
 		courier,tracking,tracking_url,rider,rider_phone,eta_from,eta_to,created_at,
 		(SELECT json_agg(json_build_object('id',product_id,'size',idx,'name',i.name,'qty',qty,'price',price)) FROM order_items i WHERE order_id=o.id),
-		(SELECT json_agg(json_build_object('status',e.status,'place',place,'note',e.note,'at',at) ORDER BY e.id DESC) FROM events e WHERE order_id=o.id)
-		FROM orders o LEFT JOIN warehouses w ON w.id=warehouse_id `+where+` ORDER BY created_at DESC LIMIT 200`, args...)
+		(SELECT json_agg(json_build_object('status',e.status,'place',place,'note',e.note,'at',at) ORDER BY e.id DESC) FROM events e WHERE order_id=o.id),
+		coalesce(customer_id,0),email,extra,pay_status,coalesce(a.id,0),coalesce(a.kind,''),coalesce(a.title,''),coalesce(a.number,''),coalesce(a.holder,''),coalesce(a.note,''),
+		(SELECT coalesce(json_agg(json_build_object('id',p.id,'title',coalesce(b.title,''),'sender',sender,'trx',trx,'amount',amount,'status',p.status,'note',p.note,'at',p.at) ORDER BY p.id DESC),'[]') FROM payments p LEFT JOIN pay_accounts b ON b.id=p.pay_id WHERE order_id=o.id)
+		FROM orders o LEFT JOIN warehouses w ON w.id=warehouse_id LEFT JOIN pay_accounts a ON a.id=o.pay_id `+where+` ORDER BY created_at DESC LIMIT 200`, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -402,12 +445,13 @@ func (s *Store) orders(ctx context.Context, where string, args ...any) ([]Order,
 	out := []Order{}
 	for rows.Next() {
 		var o Order
-		var l, e []byte
+		var l, e, x, ps []byte
 		if err := rows.Scan(&o.ID, &o.Token, &o.Name, &o.Phone, &o.District, &o.Address, &o.Note, &o.Coupon, &o.Sub, &o.Off, &o.Ship, &o.Total, &o.Status, &o.WarehouseID, &o.Warehouse,
-			&o.Courier, &o.Tracking, &o.TrackingURL, &o.Rider, &o.RiderPhone, &o.EtaFrom, &o.EtaTo, &o.At, &l, &e); err != nil {
+			&o.Courier, &o.Tracking, &o.TrackingURL, &o.Rider, &o.RiderPhone, &o.EtaFrom, &o.EtaTo, &o.At, &l, &e,
+			&o.CustomerID, &o.Email, &x, &o.PayStatus, &o.PayTo.ID, &o.PayTo.Kind, &o.PayTo.Title, &o.PayTo.Number, &o.PayTo.Holder, &o.PayTo.Note, &ps); err != nil {
 			return nil, err
 		}
-		if err := errors.Join(json.Unmarshal(l, &o.Lines), json.Unmarshal(e, &o.Events)); err != nil {
+		if err := errors.Join(json.Unmarshal(l, &o.Lines), json.Unmarshal(e, &o.Events), json.Unmarshal(x, &o.Extra), json.Unmarshal(ps, &o.Payments)); err != nil {
 			return nil, err
 		}
 		out = append(out, o)
@@ -425,30 +469,37 @@ func (s *Store) one(ctx context.Context, where string, args ...any) (Order, erro
 	return os[0], nil
 }
 
-// move records one step of the parcel's journey
-func (s *Store) move(ctx context.Context, id, to, place, note string) error {
-	err := s.tx(ctx, func(tx *sql.Tx) error {
-		var now string
-		err := tx.QueryRowContext(ctx, `SELECT status FROM orders WHERE id=$1 FOR UPDATE`, id).Scan(&now)
-		if errors.Is(err, sql.ErrNoRows) {
-			return UserError{"notfound"}
-		} else if err != nil {
-			return err
-		}
-		if !canMove(now, to) {
-			return UserError{"step"}
-		}
-		if to == "cancelled" || to == "returned" { // put the goods back on the shelf
-			if _, err = tx.ExecContext(ctx, `UPDATE sizes z SET stock=stock+qty FROM order_items i WHERE i.order_id=$1 AND z.product_id=i.product_id AND z.idx=i.idx`, id); err != nil {
-				return err
-			}
-		}
-		if _, err = tx.ExecContext(ctx, `UPDATE orders SET status=$1 WHERE id=$2`, to, id); err != nil {
-			return err
-		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO events(order_id,status,place,note) VALUES($1,$2,$3,$4)`, id, to, place, note)
+// moveTx records one step of the parcel's journey, inside a transaction
+func moveTx(ctx context.Context, tx *sql.Tx, id, to, place, note string) error {
+	var now, pay string
+	err := tx.QueryRowContext(ctx, `SELECT status,pay_status FROM orders WHERE id=$1 FOR UPDATE`, id).Scan(&now, &pay)
+	if errors.Is(err, sql.ErrNoRows) {
+		return UserError{"notfound"}
+	} else if err != nil {
 		return err
-	})
+	}
+	if !canMove(now, to) {
+		return UserError{"step"}
+	}
+	if rank[to] > 0 && pay != "cod" && pay != "paid" { // a prepaid order moves only after its payment is approved
+		return UserError{"unpaid"}
+	}
+	if to == "cancelled" || to == "returned" { // put the goods back on the shelf
+		if pay == "review" {
+			return UserError{"reviewfirst"}
+		}
+		if _, err = tx.ExecContext(ctx, `UPDATE sizes z SET stock=stock+qty FROM order_items i WHERE i.order_id=$1 AND z.product_id=i.product_id AND z.idx=i.idx`, id); err != nil {
+			return err
+		}
+	}
+	if _, err = tx.ExecContext(ctx, `UPDATE orders SET status=$1 WHERE id=$2`, to, id); err != nil {
+		return err
+	}
+	_, err = tx.ExecContext(ctx, `INSERT INTO events(order_id,status,place,note) VALUES($1,$2,$3,$4)`, id, to, place, note)
+	return err
+}
+func (s *Store) move(ctx context.Context, id, to, place, note string) error {
+	err := s.tx(ctx, func(tx *sql.Tx) error { return moveTx(ctx, tx, id, to, place, note) })
 	if err == nil && (to == "cancelled" || to == "returned") {
 		err = s.reload()
 	}
