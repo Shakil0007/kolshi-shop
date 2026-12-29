@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="{{.T "en-BD" "bn-BD"}}" data-base="{{.U "/"}}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.Title}}</title>
+{{if .NoIndex}}<meta name="robots" content="noindex">{{else}}<meta name="description" content="{{.Desc}}">
+<link rel="canonical" href="{{.Canonical}}">
+<link rel="alternate" hreflang="en-BD" href="{{.EnURL}}"><link rel="alternate" hreflang="bn-BD" href="{{.BnURL}}"><link rel="alternate" hreflang="x-default" href="{{.EnURL}}">
+<meta property="og:site_name" content="Shajmaya"><meta property="og:type" content="website"><meta property="og:title" content="{{.Title}}"><meta property="og:description" content="{{.Desc}}"><meta property="og:url" content="{{.Canonical}}"><meta property="og:image" content="{{.Base}}{{.Image}}"><meta name="twitter:card" content="summary_large_image">{{end}}
+<meta name="theme-color" content="#06343c">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml"><link rel="manifest" href="/static/site.webmanifest">
+<link rel="preload" href="/static/fonts/tiro-{{.T "latin" "bengali"}}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{asset "app.css"}}"><script src="{{asset "app.js"}}" defer></script>
+{{range .LD}}<script type="application/ld+json">{{.}}</script>{{end}}
+</head>
+<body>
+<a class="skip" href="#main">{{.T "Skip to content" "মূল অংশে যান"}}</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="{{.U "/"}}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M18 2h4v4h4v4h4v4h4v4h4v4h-4v4h-4v4h-4v4h-4v4h-4v-4h-4v-4h-4v-4H6v-4H2v-4h4v-4h4v-4h4V6h4z"/><path class="in" d="M18 14h4v4h4v4h-4v4h-4v-4h-4v-4h4z"/></svg>{{.T "Shajmaya" "সাজমায়া"}}</a>
+<form class="find" action="{{.U "/shop"}}" role="search"><input id="q" name="q" type="search" maxlength="60" autocomplete="off" aria-label="{{.T "Search" "খুঁজুন"}}" placeholder="{{.T "Search jamdani, jhumka, lipstick" "জামদানি, ঝুমকা, লিপস্টিক খুঁজুন"}}"><div id="sug" hidden></div></form>
+<nav class="tools" aria-label="{{.T "Account" "অ্যাকাউন্ট"}}"><a href="{{.Other}}" hreflang="{{.T "bn" "en"}}" lang="{{.T "bn" "en"}}">{{.T "বাংলা" "English"}}</a><a class="wide" href="{{.U "/account"}}">{{.T "My orders" "আমার অর্ডার"}}</a><button type="button" id="open" aria-haspopup="dialog">{{.T "Bag" "ব্যাগ"}} <b id="count">{{.N 0}}</b></button></nav>
+</div><nav class="cats wrap" aria-label="{{.T "Shop by kind" "ধরন"}}">{{$p := .}}{{range .Cats}}<a href="{{$p.U (print "/c/" .ID)}}">{{$p.T .En .Bn}}</a>{{end}}<a href="{{.U "/shop"}}?flag=bridal">{{.T "Bridal" "বিয়ে"}}</a><a href="{{.U "/shop"}}?flag=offer">{{.T "Offers" "ছাড়"}}</a></nav></header>
+<main id="main">{{template "main" .}}</main>
+<footer><div class="wrap"><div><b class="logo">{{.T "Shajmaya" "সাজমায়া"}}</b><p>{{.T "Sarees, dresses, jewellery and cosmetics, delivered across Bangladesh." "শাড়ি, ড্রেস, গয়না ও কসমেটিকস, সারা বাংলাদেশে।"}}</p></div>
+<nav aria-label="{{.T "Shop" "দোকান"}}">{{range .Cats}}<a href="{{$p.U (print "/c/" .ID)}}">{{$p.T .En .Bn}}</a>{{end}}</nav>
+<nav aria-label="{{.T "Help" "সহায়তা"}}"><a href="{{.U "/account"}}">{{.T "Track an order" "অর্ডার খুঁজুন"}}</a><a href="{{.U "/guide/delivery-returns"}}">{{.T "Delivery and returns" "ডেলিভারি ও ফেরত"}}</a><a href="{{.U "/guide/size-guide"}}">{{.T "Size guide" "সাইজ গাইড"}}</a><a href="{{.U "/guide/saree-guide"}}">{{.T "Saree guide" "শাড়ি গাইড"}}</a><a href="{{.U "/guide/privacy"}}">{{.T "Privacy" "গোপনীয়তা"}}</a></nav>
+{{if .Phone}}<div><p>{{.T "Call us" "কল করুন"}}</p><a href="tel:{{.Phone}}">{{.Phone}}</a></div>{{end}}</div></footer>
+<nav class="dock" aria-label="{{.T "Quick links" "দ্রুত লিংক"}}"><a href="{{.U "/"}}">{{.T "Home" "হোম"}}</a><a href="{{.U "/shop"}}">{{.T "Shop" "দোকান"}}</a><a href="{{.U "/shop"}}#saved" id="savedlink">{{.T "Saved" "পছন্দ"}}</a><a href="{{.U "/account"}}">{{.T "Orders" "অর্ডার"}}</a></nav>
+<dialog id="bag" aria-label="{{.T "Bag" "ব্যাগ"}}"></dialog><div id="toast" role="status"></div>
+</body></html>
+{{define "card"}}<article class="card"><a href="{{.U (print "/p/" .X.ID)}}"><span class="pic"><img src="{{.X.Img "400"}}" alt="{{.Name .X}}" width="600" height="750" loading="lazy" decoding="async"></span><h3>{{.Name .X}}</h3></a>{{with .Tag .X}}<span class="tag">{{.}}</span>{{end}}<button class="heart" type="button" data-save="{{.X.ID}}" aria-pressed="false" aria-label="{{.T "Save" "পছন্দে রাখুন"}}: {{.Name .X}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20S3.5 14.8 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.5 9c0 5.8-8.5 11-8.5 11z"/></svg></button><p class="price">{{.Tk .X.From}}{{if .X.Was}} <s>{{.Tk .X.Was}}</s>{{end}}</p><p class="soft">{{if eq .X.Stock 0}}{{.T "Sold out" "শেষ"}}{{else}}{{.From .X.Origin}}{{end}}</p></article>{{end}}

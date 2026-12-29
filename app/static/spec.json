@@ -1,0 +1,1 @@
+{"prefetch":[{"where":{"or":[{"href_matches":"/p/*"},{"href_matches":"/c/*"},{"href_matches":"/bn/p/*"},{"href_matches":"/bn/c/*"}]},"eagerness":"moderate"}]}

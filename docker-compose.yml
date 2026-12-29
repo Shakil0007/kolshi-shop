@@ -1,28 +1,72 @@
+name: shajmaya
+
+x-safe: &safe
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
 services:
   db:
     image: postgres:17-alpine
-    environment: { POSTGRES_USER: kolshi, POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD in .env}", POSTGRES_DB: kolshi }
-    volumes: ["data:/var/lib/postgresql/data"]
+    environment: { POSTGRES_USER: shajmaya, POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD in .env}", POSTGRES_DB: shajmaya }
+    volumes: ["db:/var/lib/postgresql/data"]
+    networks: [inside]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U shajmaya -h 127.0.0.1"], interval: 5s, retries: 20 }
     restart: unless-stopped
-  api:
-    build: ./api
+
+  app:
+    <<: *safe
+    build: .
     environment:
-      DATABASE_URL: "host=db user=kolshi password=${DB_PASSWORD} dbname=kolshi sslmode=disable"
+      DATABASE_URL: "host=db user=shajmaya password=${DB_PASSWORD} dbname=shajmaya sslmode=disable"
       BRAIN_URL: http://brain:8001
-      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}"
       APP_SECRET: "${APP_SECRET:?set APP_SECRET in .env}"
-      TRUST_PROXY: "1"
-      TZ: Asia/Dhaka
-    depends_on: [db]
-    restart: unless-stopped
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?set ADMIN_PASSWORD in .env}"
+      BASE_URL: "${BASE_URL:-http://localhost:3000}"
+      SHOP_PHONE: "${SHOP_PHONE:-}"
+      SHOP_WHATSAPP: "${SHOP_WHATSAPP:-}"
+      PATHAO_CLIENT_ID: "${PATHAO_CLIENT_ID:-}"
+      PATHAO_CLIENT_SECRET: "${PATHAO_CLIENT_SECRET:-}"
+      PATHAO_USERNAME: "${PATHAO_USERNAME:-}"
+      PATHAO_PASSWORD: "${PATHAO_PASSWORD:-}"
+      PATHAO_STORE_ID: "${PATHAO_STORE_ID:-}"
+      PATHAO_WEBHOOK_SECRET: "${PATHAO_WEBHOOK_SECRET:-}"
+      PATHAO_INTEGRATION_SECRET: "${PATHAO_INTEGRATION_SECRET:-}"
+    volumes: ["photos:/data"]
+    ports: ["127.0.0.1:3000:8080"] # this computer only. The internet comes in through Caddy
+    networks: [inside, outside]
+    depends_on: { db: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "/shajmaya", "health"], interval: 10s, retries: 10 }
+
   brain:
+    <<: *safe
     build: ./brain
-    environment: { API_URL: "http://api:8080", APP_SECRET: "${APP_SECRET}" }
-    depends_on: [api]
+    environment: { API_URL: "http://app:8081", APP_SECRET: "${APP_SECRET}", PYTHONDONTWRITEBYTECODE: "1" }
+    networks: [inside]
+    depends_on: { app: { condition: service_healthy } }
+
+  backup: # one database copy a day in ./backups, the newest 14 are kept
+    image: postgres:17-alpine
+    environment: { PGPASSWORD: "${DB_PASSWORD}" }
+    volumes: ["./backups:/backups"]
+    networks: [inside]
+    depends_on: { db: { condition: service_healthy } }
+    entrypoint: ["sh", "-c", "while true; do pg_dump -h db -U shajmaya -Fc shajmaya -f /backups/new.tmp && mv /backups/new.tmp /backups/shop-$$(date +%F).dump; ls -t /backups/shop-*.dump | tail -n +15 | xargs -r rm; sleep 86400; done"]
     restart: unless-stopped
-  web:
-    build: ./web
-    ports: ["3000:80"]
-    depends_on: [api]
+
+  caddy: # free HTTPS for a real domain: docker compose --profile live up -d
+    image: caddy:2-alpine
+    profiles: [live]
+    environment: { DOMAIN: "${DOMAIN:-localhost}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "certs:/data"]
+    ports: ["80:80", "443:443"]
+    networks: [outside]
+    depends_on: [app]
     restart: unless-stopped
-volumes: { data: {} }
+
+networks:
+  inside: { internal: true } # the database and Python cannot reach the internet, and it cannot reach them
+  outside: {}
+volumes: { db: {}, photos: {}, certs: {} }

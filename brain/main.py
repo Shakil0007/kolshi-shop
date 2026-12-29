@@ -1,4 +1,4 @@
-"""Kolshi brain: typo-tolerant search, related products and sales insight.
+"""Shajmaya brain: typo-tolerant search, related products and sales insight.
 
 It keeps no database of its own. Every 30 seconds it reads products and
 anonymous sales lines from the Go API and rebuilds its indexes in memory.
@@ -10,16 +10,22 @@ from itertools import combinations
 import httpx
 from fastapi import FastAPI, HTTPException
 
-API = os.getenv("API_URL", "http://localhost:8080")
+API = os.getenv("API_URL", "http://localhost:8081")
 KEY = os.getenv("APP_SECRET", "")
-CATS = {"honey": "honey মধু modhu", "gur": "gur jaggery গুড় gurr", "oil": "oil ghee তেল ঘি tel", "dates": "dates খেজুর khejur",
-        "spice": "spice masala মসলা moshla", "nuts": "nuts seeds বাদাম badam", "staple": "rice dal atta চাল ডাল আটা chal",
-        "drink": "tea চা cha", "pickle": "pickle আচার achar"}
+CATS = {
+    "saree": "saree sari shari sharee saries শাড়ি শাড়ী শাড়ি",
+    "dress": "dress three-piece threepiece 3 piece salwar kameez gown kurti kurta থ্রি পিস ড্রেস জামা সালোয়ার কামিজ",
+    "jewellery": "jewellery jewelry gohona ornament গয়না গহনা jhumka earring kaner dul কানের দুল necklace har হার churi bangle চুড়ি ring angti আংটি tikli",
+    "cosmetics": "cosmetics makeup beauty মেকআপ কসমেটিকস প্রসাধনী",
+}
+# other spellings shoppers type for the same word
+SAME = {"moslin": "muslin", "maslin": "muslin", "jamdhani": "jamdani", "kashmiree": "kashmiri", "kasmiri": "kashmiri", "lipistick": "lipstick", "biye": "bridal", "wedding": "bridal", "eid": "festive", "pakistani": "pakistan", "indian": "india", "bangladeshi": "bangladesh", "deshi": "bangladesh", "kaneer": "jhumka"}
 
 
 def words(text: str) -> list[str]:
     # NFC, then letters, digits and Bangla vowel signs count as part of a word
-    return re.findall(r"[\w\u0980-\u09ff]+", unicodedata.normalize("NFC", text).lower())
+    found = re.findall(r"[\w\u0980-\u09ff]+", unicodedata.normalize("NFC", text).lower())
+    return [SAME.get(w, w) for w in found]
 
 
 def distance(a: str, b: str) -> int:
@@ -39,7 +45,7 @@ class Search:
     def __init__(self, products: list[dict]):
         self.index: dict[str, dict[str, int]] = defaultdict(dict)
         for p in products:
-            for text, weight in ((p["en"], 5), (p["bn"], 5), (CATS.get(p["cat"], p["cat"]), 3), (" ".join(p["tags"]), 2)):
+            for text, weight in ((p["en"], 5), (p["bn"], 5), (CATS.get(p["cat"], p["cat"]), 3), (" ".join([p["origin"], p["fabric"], p["fabricBn"], *p["flags"]]), 2)):
                 for w in words(text):
                     self.index[w][p["id"]] = max(weight, self.index[w].get(p["id"], 0))
 
@@ -73,19 +79,29 @@ class Insight:
         self.pairs = Counter(pair for b in baskets.values() for pair in combinations(sorted(b), 2))
 
     def related(self, pid: str, n: int = 4) -> list[str]:
-        """Shared tags (Jaccard) plus how often shoppers really buy the two together."""
+        """Shared traits (Jaccard) plus how often shoppers really buy the two together."""
         me = next((p for p in self.products if p["id"] == pid), None)
         if not me:
             return []
-        mine = set(me["tags"])
+        def traits(p):
+            return {*p["flags"], p["origin"], p["art"]["motif"], p["art"]["c"]}
+
+        mine = traits(me)
 
         def score(o):
-            theirs = set(o["tags"])
+            theirs = traits(o)
             tags = len(mine & theirs) / (len(mine | theirs) or 1)
             together = self.pairs[tuple(sorted((pid, o["id"])))] / (self.seen[pid] + 3)  # +3 damps tiny samples
-            return tags + 0.3 * (o["cat"] == me["cat"]) + 2 * together
+            return tags + 2 * together
 
-        return [o["id"] for o in sorted((p for p in self.products if p["id"] != pid), key=score, reverse=True)[:n]]
+        ranked = sorted((p for p in self.products if p["id"] != pid), key=score, reverse=True)
+        # to complete a look, show at most two of any one kind
+        out, kinds = [], Counter()
+        for o in ranked:
+            if kinds[o["cat"]] < 2 - (o["cat"] == me["cat"]):
+                out.append(o["id"])
+                kinds[o["cat"]] += 1
+        return out[:n]
 
     def report(self) -> dict:
         days = [0] * 14
@@ -99,7 +115,7 @@ class Insight:
             for i, z in enumerate(p["sizes"]):
                 rate = sold[(p["id"], i)] / 14
                 left = round(z["stock"] / rate) if rate else None
-                if z["stock"] <= 8 or (left is not None and left <= 10):
+                if z["stock"] <= 3 or (left is not None and left <= 10):
                     low.append({"id": p["id"], "size": i, "stock": z["stock"], "daysLeft": left})
         low.sort(key=lambda x: (x["daysLeft"] is None, x["daysLeft"] or 0, x["stock"]))
         return {"days": days, "low": low[:12], "pairs": [{"a": a, "b": b, "n": n} for (a, b), n in self.pairs.most_common(5) if n > 1]}
@@ -110,9 +126,9 @@ class Brain:
     insight: Insight | None = None
 
     def refresh(self):
-        with httpx.Client(base_url=API, timeout=10) as c:
-            products = c.get("/api/products").raise_for_status().json()
-            sales = c.get("/internal/sales", headers={"X-Key": KEY}).raise_for_status().json()
+        with httpx.Client(base_url=API, timeout=10, headers={"X-Key": KEY}) as c:
+            products = c.get("/products").raise_for_status().json()
+            sales = c.get("/sales").raise_for_status().json()
         self.search, self.insight = Search(products), Insight(products, sales)
 
     def loop(self):

@@ -1,0 +1,10 @@
+{{define "main"}}{{$p := .}}{{with .Data}}<section class="wrap" id="list"><div class="head"><h1>{{.Head}}</h1><p class="soft">{{$p.N (len .Items)}} {{$p.T "products" "টি পণ্য"}}</p></div>
+{{if .Cat.ID}}<p class="lead">{{$p.T .Cat.Line .Cat.LineBn}}</p>{{end}}
+<form class="filters" id="filters">{{if .Q}}<input type="hidden" name="q" value="{{.Q}}">{{end}}
+<label>{{$p.T "Occasion" "উপলক্ষ"}}<select id="flag" name="flag"><option value="">{{$p.T "Any" "সব"}}</option>{{$f := .Flag}}{{range $p.Flags}}<option value="{{index . 0}}"{{if eq $f (index . 0)}} selected{{end}}>{{$p.T (index . 1) (index . 2)}}</option>{{end}}</select></label>
+<label>{{$p.T "Made in" "কোন দেশের"}}<select id="origin" name="origin"><option value="">{{$p.T "Any country" "সব দেশ"}}</option>{{$o := .Origin}}{{range .Origins}}<option value="{{.}}"{{if eq $o .}} selected{{end}}>{{$p.From .}}</option>{{end}}</select></label>
+<label>{{$p.T "Price up to" "সর্বোচ্চ দাম"}}<select id="max" name="max"><option value="">{{$p.T "Any price" "যেকোনো"}}</option>{{$m := .Max}}{{range $n := $p.Budgets}}<option value="{{$n}}"{{if eq $m $n}} selected{{end}}>{{$p.Tk $n}}</option>{{end}}</select></label>
+<label>{{$p.T "Sort by" "সাজান"}}<select id="sort" name="sort"><option value="">{{$p.T "Our pick" "আমাদের পছন্দ"}}</option><option value="low"{{if eq .Sort "low"}} selected{{end}}>{{$p.T "Low price first" "কম দাম আগে"}}</option><option value="high"{{if eq .Sort "high"}} selected{{end}}>{{$p.T "High price first" "বেশি দাম আগে"}}</option></select></label>
+<button class="btn alt">{{$p.T "Show" "দেখান"}}</button></form>
+{{if .Items}}<div class="grid" id="grid">{{range .Items}}{{template "card" $p.Card .}}{{end}}</div>{{else}}<div class="panel"><h2>{{$p.T "Nothing matches that" "কিছু মেলেনি"}}</h2><p>{{$p.T "Try a shorter word or fewer filters." "ছোট শব্দ বা কম ফিল্টার দিয়ে দেখুন।"}}</p><p><a class="btn" href="{{$p.U "/shop"}}">{{$p.T "See everything" "সব পণ্য দেখুন"}}</a></p></div>{{end}}
+</section>{{end}}{{end}}

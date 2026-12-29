@@ -1,36 +1,45 @@
-# Kolshi shop
+# Shajmaya (সাজমায়া)
 
-React shop + Go API + Python service + Postgres database.
-
-## Windows-এ চালানো (Docker Desktop লাগবে)
-
-```powershell
-copy .env.example .env
-notepad .env
-docker compose up --build
-```
-
-`.env` ফাইলে তিনটি মান বদলে দিন, তারপর তৃতীয় command চালান।
-
-- দোকান: http://localhost:3000
-- Admin: http://localhost:3000/#admin (password: `.env`-এর `ADMIN_PASSWORD`)
-- বন্ধ করতে: `docker compose down` (data থেকে যাবে)
-
-## কোথায় কী আছে
+Women's sarees, dresses, jewellery and cosmetics shop for Bangladesh.
 
 | Folder | কাজ |
 |---|---|
-| `web/` | React UI, motion, admin panel |
-| `api/` | Go: দাম, stock, order, admin |
-| `brain/` | Python: search, related products, sales advice |
-| `api/seed.json` | প্রথমবার চালানোর সময় যে পণ্য ঢোকে |
-| `api/pricing.go` | Delivery charge, coupon ও discount |
+| `app/` | Go: দোকানের পেজ, অর্ডার, tracking, admin API, নিরাপত্তা |
+| `admin/` | React: admin panel |
+| `brain/` | Python: search, মিল আছে এমন পণ্য, বিক্রির পরামর্শ |
+| `docker-compose.yml` | সব একসাথে চালায়, প্রতিদিন backup নেয় |
 
-`seed.json` শুধু খালি database-এ ঢোকে। এতে `image`-এ ছবির লিংক দিলে আঁকা ছবির বদলে আসল ছবি দেখাবে।
+## চালানো
 
-## Live করার আগে
+```powershell
+copy .env.example .env   # তিনটি password বদলান
+docker compose up --build -d
+```
 
-- `seed.json`-এর নমুনা পণ্য, দাম ও stock বদলে নিজেরটা দিন।
-- `web/index.html`-এর title ও description ঠিক করুন।
-- HTTPS চালু করুন এবং database-এর backup রাখুন।
-- HTTPS-এর জন্য সামনে আরেকটি proxy বসালে `web/nginx.conf`-এ আসল visitor IP নেওয়ার setting লাগবে, না হলে সবার rate limit একসাথে গোনা হবে।
+- দোকান: http://localhost:3000 (বাংলা: http://localhost:3000/bn)
+- Admin: http://localhost:3000/admin/
+
+## Internet-এ চালু করা
+
+1. একটি Linux server নিন (2 GB RAM), Docker বসান, domain-এর A record server-এর IP-তে দিন (`www`-সহ)।
+2. `.env`-এ `DOMAIN=your-domain.com` ও `BASE_URL=https://your-domain.com` দিন।
+3. `docker compose --profile live up --build -d`। HTTPS নিজে থেকেই চালু হয়।
+4. Admin → Safety থেকে Two-step sign-in চালু করুন।
+5. Google Search Console-এ `https://your-domain.com/sitemap.xml` জমা দিন।
+
+## Pathao
+
+`.env`-এ `PATHAO_*` মান দিন। Pathao merchant panel-এ webhook URL দিন: `https://your-domain.com/hooks/pathao`, আর secret হিসেবে `PATHAO_WEBHOOK_SECRET` (১৬+ অক্ষর)। Pathao আলাদা integration secret দিলে সেটা `PATHAO_INTEGRATION_SECRET`-এ দিন। আগে একটি ছোট অর্ডার দিয়ে পরীক্ষা করুন।
+
+## দরকারি command
+
+| কাজ | Command |
+|---|---|
+| বন্ধ, data থাকে | `docker compose down` |
+| সমস্যা দেখা | `docker compose logs --tail 50 app` |
+| Admin password ভুলে গেলে | `.env`-এ নতুন `ADMIN_PASSWORD` দিয়ে `docker compose run --rm app reset-admin` |
+| Backup ফেরানো | `docker compose cp backups/shop-DATE.dump db:/tmp/b.dump` তারপর `docker compose exec db pg_restore -U shajmaya -d shajmaya --clean /tmp/b.dump` |
+
+`docker compose down -v` চালাবেন না: সব অর্ডার মুছে যায়। `backups/` ও `.env`-এ গোপন তথ্য থাকে, কোথাও upload করবেন না। পণ্যের ছবি `photos` volume-এ থাকে, সেটার backup আলাদা রাখুন।
+
+Fonts: Tiro Bangla ও Hind Siliguri, SIL Open Font License।

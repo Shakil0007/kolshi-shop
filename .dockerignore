@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+.env
+backups
+.git
+app/admin-dist/*
+!app/admin-dist/.gitkeep

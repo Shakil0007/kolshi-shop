@@ -1,0 +1,35 @@
+import { useCallback, useEffect, useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
+import { api, day, says, tk } from './api.js'
+
+const NEW = { code: '', kind: 'percent', value: 10, min: 0, cat: '', active: true, ends: '' }
+export function Coupons() {
+  const [all, setAll] = useState([]), [c, setC] = useState(NEW), [msg, setMsg] = useState('')
+  const load = useCallback(() => api('GET', '/coupons').then(setAll).catch(e => setMsg(says(e))), [])
+  useEffect(() => { load() }, [load])
+  const save = async x => { try { await api('PUT', '/coupons/' + encodeURIComponent(x.code.trim()), { ...x, value: +x.value, min: +x.min }); setMsg('Saved.'); setC(NEW); load() } catch (e) { setMsg(says(e)) } }
+  const what = x => (x.kind === 'ship' ? 'Free delivery' : (x.kind === 'flat' ? tk(x.value) : x.value + '%') + ' off') + (x.cat ? ' ' + x.cat : '') + (x.min ? `, from ${tk(x.min)}` : '') + (x.ends ? `, until ${x.ends}` : '')
+  return <><h1>Coupons</h1><form className="panel" onSubmit={e => { e.preventDefault(); save(c) }}><div className="fields"><label>Code<input value={c.code} maxLength="20" required onChange={e => setC({ ...c, code: e.target.value.toUpperCase() })} /></label><label>Gives<select value={c.kind} onChange={e => setC({ ...c, kind: e.target.value })}><option value="percent">Percent off</option><option value="flat">Taka off</option><option value="ship">Free delivery</option></select></label>{c.kind !== 'ship' && <label>Amount<input type="number" min="1" value={c.value} onChange={e => setC({ ...c, value: e.target.value })} /></label>}<label>Lowest order ৳<input type="number" min="0" value={c.min} onChange={e => setC({ ...c, min: e.target.value })} /></label><label>Only for<select value={c.cat} onChange={e => setC({ ...c, cat: e.target.value })}><option value="">Everything</option><option value="saree">Sarees</option><option value="dress">Dresses</option><option value="jewellery">Jewellery</option><option value="cosmetics">Cosmetics</option></select></label><label>Last day<input type="date" value={c.ends} onChange={e => setC({ ...c, ends: e.target.value })} /></label></div><p role="status">{msg}</p><button className="btn">Save coupon</button></form>
+    {all.map(x => <div className="panel line" key={x.code}><span><b>{x.code}</b><br />{what(x)}</span><button className="btn alt" onClick={() => save({ ...x, active: !x.active })}>{x.active ? 'Turn off' : 'Turn on'}</button></div>)}{!all.length && <p>No coupons yet.</p>}</>
+}
+export function Stores() {
+  const [all, setAll] = useState([]), [f, setF] = useState({ name: '', city: '' }), [msg, setMsg] = useState('')
+  const load = useCallback(() => api('GET', '/warehouses').then(setAll).catch(e => setMsg(says(e))), [])
+  useEffect(() => { load() }, [load])
+  return <><h1>Warehouses</h1>{all.map(s => <p className="panel" key={s.id}><b>{s.name}</b>{s.city}</p>)}<form className="panel" onSubmit={async e => { e.preventDefault(); try { await api('POST', '/warehouses', f); setF({ name: '', city: '' }); setMsg('Added.'); load() } catch (x) { setMsg(says(x)) } }}><div className="fields"><label>Name buyers will see<input value={f.name} required onChange={e => setF({ ...f, name: e.target.value })} /></label><label>City<input value={f.city} required onChange={e => setF({ ...f, city: e.target.value })} /></label></div><p role="status">{msg}</p><button className="btn">Add warehouse</button></form></>
+}
+export function Advice() {
+  const [d, setD] = useState(null), [names, setNames] = useState({}), [err, setErr] = useState('')
+  useEffect(() => { api('GET', '/insights').then(setD).catch(e => setErr(says(e))); api('GET', '/products').then(l => setNames(Object.fromEntries(l.map(p => [p.id, p])))).catch(() => {}) }, [])
+  if (!d) return <p>{err || 'Loading…'}</p>
+  const top = Math.max(1, ...d.days), nm = i => names[i]?.en || i
+  return <><h1>{tk(d.days.reduce((a, b) => a + b, 0))} sold in 14 days</h1><div className="panel"><div className="days">{d.days.map((v, i) => <i key={i} title={tk(v)} style={{ height: Math.max(1, v / top * 100) + '%' }} />)}</div><p className="line"><span>13 days ago</span><span>Best day {tk(Math.max(...d.days))}</span><span>Today</span></p></div>
+    <div className="cols two"><div className="panel"><h2>Buy more soon</h2>{d.low.map(l => <p className="line" key={l.id + l.size}><span>{nm(l.id)}, {names[l.id]?.sizes[l.size]?.label}</span><b>{l.daysLeft !== null ? `about ${l.daysLeft} days left` : `${l.stock} in stock`}</b></p>)}{!d.low.length && <p>Stock looks fine.</p>}</div><div className="panel"><h2>Often bought together</h2>{d.pairs.map(x => <p className="line" key={x.a + x.b}><span>{nm(x.a)} + {nm(x.b)}</span><b>{x.n}</b></p>)}{!d.pairs.length && <p>Not enough orders yet.</p>}</div></div></>
+}
+export function Safety({ me, reload }) {
+  const [k, setK] = useState(null), [code, setCode] = useState(''), [msg, setMsg] = useState(''), [p, setP] = useState({ old: '', new: '' }), [pm, setPm] = useState(''), [log, setLog] = useState([])
+  useEffect(() => { api('GET', '/audit').then(setLog).catch(() => {}) }, [me])
+  return <><h1>Safety</h1><div className="cols two"><div className="panel"><h2>Two-step sign-in</h2>{me.twoStep ? <p>On. A code from your phone is needed at every sign-in.</p> : !k ? <><p>Use Google Authenticator, Microsoft Authenticator or a similar app. A stolen password alone will not open the admin.</p><button className="btn" onClick={() => api('POST', '/2fa/start', {}).then(setK).catch(e => setMsg(says(e)))}>Set it up</button></> : <form onSubmit={async e => { e.preventDefault(); try { await api('POST', '/2fa/on', { code }); setK(null); reload() } catch (x) { setMsg(says(x)) } }}><p>1. Scan this in the app, or type the key by hand.</p><div className="qr"><QRCodeSVG value={k.uri} size={180} marginSize={2} /></div><p><code>{k.key}</code></p><label>2. Enter the 6-digit code it shows<input inputMode="numeric" maxLength="6" value={code} onChange={e => setCode(e.target.value)} required /></label><button className="btn">Turn on</button></form>}<p role="status">{msg}</p></div>
+    <form className="panel" onSubmit={async e => { e.preventDefault(); try { await api('POST', '/password', p); setP({ old: '', new: '' }); setPm('Changed. Other devices are signed out.') } catch (x) { setPm(says(x)) } }}><h2>Change password</h2><label>Current password<input type="password" autoComplete="current-password" value={p.old} onChange={e => setP({ ...p, old: e.target.value })} required /></label><label>New password, 12 characters or more<input type="password" autoComplete="new-password" minLength="12" value={p.new} onChange={e => setP({ ...p, new: e.target.value })} required /></label><p role="status">{pm}</p><button className="btn">Change password</button></form></div>
+    <div className="panel"><h2>What happened in this admin</h2><div className="scroll"><table><thead><tr><th>When</th><th>What</th><th>Detail</th><th>From</th></tr></thead><tbody>{log.map((l, i) => <tr key={i}><td>{day(l.at)}</td><td>{l.action}</td><td>{l.detail}</td><td>{l.ip}</td></tr>)}</tbody></table></div></div></>
+}

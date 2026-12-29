@@ -1,0 +1,922 @@
+[
+ {
+  "id": "rani-pink-jamdani-saree",
+  "en": "Rani pink jamdani saree",
+  "bn": "রানি গোলাপি জামদানি শাড়ি",
+  "cat": "saree",
+  "desc": "Diamond buti woven by hand across a rani pink ground, with a full zari pallu.",
+  "descBn": "রানি গোলাপি জমিনে হাতে বোনা বুটি, আঁচলে ভরাট জরির কাজ।",
+  "origin": "Bangladesh",
+  "fabric": "Handloom cotton-silk jamdani, 5.5 m, no blouse piece",
+  "fabricBn": "হাতে বোনা কটন-সিল্ক জামদানি, ৫.৫ মিটার, ব্লাউজ পিস ছাড়া",
+  "art": {
+   "kind": "saree",
+   "a": "#c81e63",
+   "b": "#e7b23c",
+   "c": "#ffe3a8",
+   "motif": "buti"
+  },
+  "flags": [
+   "new",
+   "festive"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 8900,
+    "was": 9800,
+    "stock": 6
+   }
+  ]
+ },
+ {
+  "id": "white-gold-jamdani-saree",
+  "en": "White and gold jamdani saree",
+  "bn": "সাদা-সোনালি জামদানি শাড়ি",
+  "cat": "saree",
+  "desc": "A light, airy white jamdani for daytime programmes.",
+  "descBn": "দিনের অনুষ্ঠানের জন্য হালকা সাদা জামদানি।",
+  "origin": "Bangladesh",
+  "fabric": "Handloom cotton jamdani, 5.5 m, no blouse piece",
+  "fabricBn": "হাতে বোনা কটন জামদানি, ৫.৫ মিটার, ব্লাউজ পিস ছাড়া",
+  "art": {
+   "kind": "saree",
+   "a": "#efe6d6",
+   "b": "#b98a2f",
+   "c": "#c79a3e",
+   "motif": "buti"
+  },
+  "flags": [
+   "festive"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 7600,
+    "was": 0,
+    "stock": 6
+   }
+  ]
+ },
+ {
+  "id": "peacock-jamdani-saree",
+  "en": "Peacock blue jamdani saree",
+  "bn": "ময়ূরকণ্ঠী জামদানি শাড়ি",
+  "cat": "saree",
+  "desc": "Deep peacock blue with a rose border.",
+  "descBn": "গাঢ় ময়ূরকণ্ঠী জমিন, গোলাপি পাড়।",
+  "origin": "Bangladesh",
+  "fabric": "Handloom half-silk jamdani, 5.5 m",
+  "fabricBn": "হাতে বোনা হাফ সিল্ক জামদানি, ৫.৫ মিটার",
+  "art": {
+   "kind": "saree",
+   "a": "#0b5c70",
+   "b": "#d8405f",
+   "c": "#f2c75b",
+   "motif": "buti"
+  },
+  "flags": [
+   "bridal"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 9400,
+    "was": 0,
+    "stock": 3
+   }
+  ]
+ },
+ {
+  "id": "mist-muslin-saree",
+  "en": "Mist lilac muslin saree",
+  "bn": "হালকা বেগুনি মসলিন শাড়ি",
+  "cat": "saree",
+  "desc": "Feather-light muslin silk with tiny woven dots.",
+  "descBn": "পালকের মতো হালকা মসলিন, ছোট ছোট বুটি।",
+  "origin": "Bangladesh",
+  "fabric": "Fine soft muslin silk, 5.5 m, blouse piece included",
+  "fabricBn": "মিহি মসলিন সিল্ক, ৫.৫ মিটার, ব্লাউজ পিস সহ",
+  "art": {
+   "kind": "saree",
+   "a": "#b9a3d0",
+   "b": "#7a4f9a",
+   "c": "#ffffff",
+   "motif": "dots"
+  },
+  "flags": [
+   "new"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 6200,
+    "was": 6800,
+    "stock": 6
+   }
+  ]
+ },
+ {
+  "id": "coral-muslin-saree",
+  "en": "Coral muslin saree",
+  "bn": "কোরাল মসলিন শাড়ি",
+  "cat": "saree",
+  "desc": "Warm coral with a floral pallu and a wine border.",
+  "descBn": "কোরাল রঙে ফুলেল আঁচল, মেরুন পাড়।",
+  "origin": "Bangladesh",
+  "fabric": "Fine soft muslin silk, 5.5 m, blouse piece included",
+  "fabricBn": "মিহি মসলিন সিল্ক, ৫.৫ মিটার, ব্লাউজ পিস সহ",
+  "art": {
+   "kind": "saree",
+   "a": "#e8674f",
+   "b": "#8a1f3c",
+   "c": "#ffe0c9",
+   "motif": "floral"
+  },
+  "flags": [
+   "festive"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 6500,
+    "was": 0,
+    "stock": 6
+   }
+  ]
+ },
+ {
+  "id": "emerald-kashmiri-saree",
+  "en": "Emerald Kashmiri work saree",
+  "bn": "পান্না সবুজ কাশ্মীরি কাজের শাড়ি",
+  "cat": "saree",
+  "desc": "Rich paisley threadwork over emerald, made for winter weddings.",
+  "descBn": "পান্না সবুজে ভরাট কলকা কাজ, শীতের বিয়ের জন্য।",
+  "origin": "India",
+  "fabric": "Silk blend with Kashmiri-style thread embroidery, 5.5 m, blouse piece included",
+  "fabricBn": "সিল্ক ব্লেন্ড, কাশ্মীরি ধাঁচের সুতার কাজ, ৫.৫ মিটার, ব্লাউজ পিস সহ",
+  "art": {
+   "kind": "saree",
+   "a": "#0f6b4c",
+   "b": "#c22d4b",
+   "c": "#f4c04e",
+   "motif": "paisley"
+  },
+  "flags": [
+   "bridal",
+   "festive"
+  ],
+  "lead": 7,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 11800,
+    "was": 12900,
+    "stock": 4
+   }
+  ]
+ },
+ {
+  "id": "maroon-kashmiri-saree",
+  "en": "Maroon Kashmiri work saree",
+  "bn": "মেরুন কাশ্মীরি কাজের শাড়ি",
+  "cat": "saree",
+  "desc": "Deep maroon with gold paisleys from border to border.",
+  "descBn": "গাঢ় মেরুনে সোনালি কলকা।",
+  "origin": "India",
+  "fabric": "Silk blend with Kashmiri-style thread embroidery, 5.5 m",
+  "fabricBn": "সিল্ক ব্লেন্ড, কাশ্মীরি ধাঁচের সুতার কাজ, ৫.৫ মিটার",
+  "art": {
+   "kind": "saree",
+   "a": "#7d1230",
+   "b": "#d9a23a",
+   "c": "#f3d9a0",
+   "motif": "paisley"
+  },
+  "flags": [
+   "bridal"
+  ],
+  "lead": 7,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 12400,
+    "was": 0,
+    "stock": 3
+   }
+  ]
+ },
+ {
+  "id": "ivory-lawn-three-piece",
+  "en": "Ivory lawn three-piece",
+  "bn": "আইভরি লন থ্রি-পিস",
+  "cat": "dress",
+  "desc": "Cool lawn for long summer days, with a rose dupatta.",
+  "descBn": "গরমের জন্য আরামদায়ক লন, সাথে গোলাপি ওড়না।",
+  "origin": "Pakistan",
+  "fabric": "Printed lawn shirt, chiffon dupatta, cotton trouser, stitched",
+  "fabricBn": "প্রিন্টেড লন কামিজ, শিফন ওড়না, কটন সালোয়ার, সেলাই করা",
+  "art": {
+   "kind": "threepiece",
+   "a": "#eadfcb",
+   "b": "#b23a5e",
+   "c": "#c9566f",
+   "motif": "floral"
+  },
+  "flags": [
+   "new"
+  ],
+  "lead": 5,
+  "sizes": [
+   {
+    "label": "S",
+    "price": 4850,
+    "was": 5400,
+    "stock": 5
+   },
+   {
+    "label": "M",
+    "price": 4850,
+    "was": 5400,
+    "stock": 5
+   },
+   {
+    "label": "L",
+    "price": 4850,
+    "was": 5400,
+    "stock": 5
+   },
+   {
+    "label": "XL",
+    "price": 4850,
+    "was": 5400,
+    "stock": 5
+   }
+  ]
+ },
+ {
+  "id": "indigo-lawn-three-piece",
+  "en": "Indigo lawn three-piece",
+  "bn": "ইন্ডিগো লন থ্রি-পিস",
+  "cat": "dress",
+  "desc": "Block-print look in indigo with a marigold dupatta.",
+  "descBn": "ইন্ডিগো ব্লক প্রিন্ট ধাঁচ, গাঁদা রঙের ওড়না।",
+  "origin": "Pakistan",
+  "fabric": "Printed lawn shirt, chiffon dupatta, cotton trouser, stitched",
+  "fabricBn": "প্রিন্টেড লন কামিজ, শিফন ওড়না, কটন সালোয়ার, সেলাই করা",
+  "art": {
+   "kind": "threepiece",
+   "a": "#2c3e8c",
+   "b": "#e6a93a",
+   "c": "#f5e3b5",
+   "motif": "chevron"
+  },
+  "flags": [],
+  "lead": 5,
+  "sizes": [
+   {
+    "label": "S",
+    "price": 4650,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "M",
+    "price": 4650,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "L",
+    "price": 4650,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "XL",
+    "price": 4650,
+    "was": 0,
+    "stock": 5
+   }
+  ]
+ },
+ {
+  "id": "wine-anarkali-gown",
+  "en": "Wine anarkali gown",
+  "bn": "ওয়াইন আনারকলি গাউন",
+  "cat": "dress",
+  "desc": "A full flare anarkali with a gold yoke.",
+  "descBn": "সোনালি কাজের ইয়োক, বড় ঘেরের আনারকলি।",
+  "origin": "India",
+  "fabric": "Georgette with inner lining, net dupatta, stitched",
+  "fabricBn": "জর্জেট, ভেতরে লাইনিং, নেট ওড়না, সেলাই করা",
+  "art": {
+   "kind": "gown",
+   "a": "#6d1440",
+   "b": "#e2ae45",
+   "c": "#f7d58a",
+   "motif": "buti"
+  },
+  "flags": [
+   "bridal",
+   "festive"
+  ],
+  "lead": 7,
+  "sizes": [
+   {
+    "label": "S",
+    "price": 7900,
+    "was": 8900,
+    "stock": 3
+   },
+   {
+    "label": "M",
+    "price": 7900,
+    "was": 8900,
+    "stock": 3
+   },
+   {
+    "label": "L",
+    "price": 7900,
+    "was": 8900,
+    "stock": 3
+   },
+   {
+    "label": "XL",
+    "price": 7900,
+    "was": 8900,
+    "stock": 3
+   }
+  ]
+ },
+ {
+  "id": "teal-anarkali-gown",
+  "en": "Teal anarkali gown",
+  "bn": "টিল আনারকলি গাউন",
+  "cat": "dress",
+  "desc": "Teal flare with a pink dupatta for holud and mehndi nights.",
+  "descBn": "হলুদ ও মেহেদি রাতের জন্য টিল গাউন, গোলাপি ওড়না।",
+  "origin": "India",
+  "fabric": "Georgette with inner lining, net dupatta, stitched",
+  "fabricBn": "জর্জেট, ভেতরে লাইনিং, নেট ওড়না, সেলাই করা",
+  "art": {
+   "kind": "gown",
+   "a": "#0d6f73",
+   "b": "#e0567d",
+   "c": "#ffd9a0",
+   "motif": "floral"
+  },
+  "flags": [
+   "festive"
+  ],
+  "lead": 7,
+  "sizes": [
+   {
+    "label": "S",
+    "price": 7400,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "M",
+    "price": 7400,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "L",
+    "price": 7400,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "XL",
+    "price": 7400,
+    "was": 0,
+    "stock": 5
+   }
+  ]
+ },
+ {
+  "id": "marigold-cotton-kurti",
+  "en": "Marigold cotton kurti",
+  "bn": "গাঁদা হলুদ কটন কুর্তি",
+  "cat": "dress",
+  "desc": "An easy everyday kurti for office and class.",
+  "descBn": "অফিস ও ক্লাসের জন্য আরামদায়ক কুর্তি।",
+  "origin": "India",
+  "fabric": "Soft cotton, straight cut, stitched",
+  "fabricBn": "নরম সুতি, স্ট্রেইট কাট, সেলাই করা",
+  "art": {
+   "kind": "kurti",
+   "a": "#e39a1f",
+   "b": "#a8324f",
+   "c": "#fff1c9",
+   "motif": "paisley"
+  },
+  "flags": [
+   "new"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "S",
+    "price": 1650,
+    "was": 1950,
+    "stock": 8
+   },
+   {
+    "label": "M",
+    "price": 1650,
+    "was": 1950,
+    "stock": 8
+   },
+   {
+    "label": "L",
+    "price": 1650,
+    "was": 1950,
+    "stock": 8
+   },
+   {
+    "label": "XL",
+    "price": 1650,
+    "was": 1950,
+    "stock": 8
+   }
+  ]
+ },
+ {
+  "id": "sage-chikan-kurti",
+  "en": "Sage chikan kurti",
+  "bn": "সেজ চিকন কুর্তি",
+  "cat": "dress",
+  "desc": "White threadwork on calm sage.",
+  "descBn": "সেজ রঙে সাদা সুতার কাজ।",
+  "origin": "India",
+  "fabric": "Cotton with white chikan-style embroidery, stitched",
+  "fabricBn": "সুতি, সাদা চিকন ধাঁচের কাজ, সেলাই করা",
+  "art": {
+   "kind": "kurti",
+   "a": "#8fa98a",
+   "b": "#f3efe2",
+   "c": "#ffffff",
+   "motif": "floral"
+  },
+  "flags": [],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "S",
+    "price": 2250,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "M",
+    "price": 2250,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "L",
+    "price": 2250,
+    "was": 0,
+    "stock": 5
+   },
+   {
+    "label": "XL",
+    "price": 2250,
+    "was": 0,
+    "stock": 5
+   }
+  ]
+ },
+ {
+  "id": "ruby-jhumka",
+  "en": "Ruby drop jhumka",
+  "bn": "রুবি ঝুমকা",
+  "cat": "jewellery",
+  "desc": "Big, light bells with pearl and green drops.",
+  "descBn": "বড় কিন্তু হালকা ঝুমকা, মুক্তা ও সবুজ পাথর।",
+  "origin": "India",
+  "fabric": "Gold-tone brass, glass stones. Imitation jewellery",
+  "fabricBn": "গোল্ড-টোন পিতল, কাচের পাথর। ইমিটেশন গয়না",
+  "art": {
+   "kind": "jhumka",
+   "a": "#b3123f",
+   "b": "#e2ab3a",
+   "c": "#1f8a62",
+   "motif": "dots"
+  },
+  "flags": [
+   "festive"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 890,
+    "was": 1090,
+    "stock": 12
+   }
+  ]
+ },
+ {
+  "id": "sapphire-jhumka",
+  "en": "Sapphire blue jhumka",
+  "bn": "নীল পাথরের ঝুমকা",
+  "cat": "jewellery",
+  "desc": "Blue domes with pink drops.",
+  "descBn": "নীল ঝুমকা, গোলাপি পাথর।",
+  "origin": "India",
+  "fabric": "Gold-tone brass, glass stones. Imitation jewellery",
+  "fabricBn": "গোল্ড-টোন পিতল, কাচের পাথর। ইমিটেশন গয়না",
+  "art": {
+   "kind": "jhumka",
+   "a": "#1f4fa8",
+   "b": "#e2ab3a",
+   "c": "#e35d86",
+   "motif": "dots"
+  },
+  "flags": [],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 850,
+    "was": 0,
+    "stock": 10
+   }
+  ]
+ },
+ {
+  "id": "bridal-choker-set",
+  "en": "Bridal stone necklace",
+  "bn": "ব্রাইডাল পাথরের নেকলেস",
+  "cat": "jewellery",
+  "desc": "Three rows of stone and pearl for the main day.",
+  "descBn": "বিয়ের দিনের জন্য তিন লহরের পাথর ও মুক্তা।",
+  "origin": "India",
+  "fabric": "Gold-tone alloy, glass stones, adjustable cord. Imitation jewellery",
+  "fabricBn": "গোল্ড-টোন অ্যালয়, কাচের পাথর, দড়ি ছোট-বড় করা যায়। ইমিটেশন গয়না",
+  "art": {
+   "kind": "necklace",
+   "a": "#a80f3c",
+   "b": "#e2ab3a",
+   "c": "#127a57",
+   "motif": "dots"
+  },
+  "flags": [
+   "bridal"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 3450,
+    "was": 3900,
+    "stock": 5
+   }
+  ]
+ },
+ {
+  "id": "pearl-blush-necklace",
+  "en": "Blush pearl necklace",
+  "bn": "ব্লাশ মুক্তার নেকলেস",
+  "cat": "jewellery",
+  "desc": "Soft pink stones for engagement and reception.",
+  "descBn": "আংটি বদল ও রিসেপশনের জন্য হালকা গোলাপি।",
+  "origin": "Pakistan",
+  "fabric": "Gold-tone alloy, faux pearls. Imitation jewellery",
+  "fabricBn": "গোল্ড-টোন অ্যালয়, কৃত্রিম মুক্তা। ইমিটেশন গয়না",
+  "art": {
+   "kind": "necklace",
+   "a": "#e79bb0",
+   "b": "#e2ab3a",
+   "c": "#ffffff",
+   "motif": "dots"
+  },
+  "flags": [
+   "new",
+   "bridal"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 2150,
+    "was": 0,
+    "stock": 7
+   }
+  ]
+ },
+ {
+  "id": "glass-churi-set",
+  "en": "Rainbow glass churi, 2 dozen",
+  "bn": "রঙিন কাচের চুড়ি, ২ ডজন",
+  "cat": "jewellery",
+  "desc": "The sound of every festival, in five colours.",
+  "descBn": "উৎসবের রিনিঝিনি, পাঁচ রঙে।",
+  "origin": "Bangladesh",
+  "fabric": "Glass, 24 pieces",
+  "fabricBn": "কাচ, ২৪টি",
+  "art": {
+   "kind": "bangles",
+   "a": "#c81e63",
+   "b": "#0d6f73",
+   "c": "#e39a1f",
+   "motif": "dots"
+  },
+  "flags": [
+   "festive"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "2.4 inch",
+    "price": 320,
+    "was": 0,
+    "stock": 15
+   },
+   {
+    "label": "2.6 inch",
+    "price": 320,
+    "was": 0,
+    "stock": 18
+   },
+   {
+    "label": "2.8 inch",
+    "price": 320,
+    "was": 0,
+    "stock": 9
+   }
+  ]
+ },
+ {
+  "id": "bridal-tikli",
+  "en": "Bridal tikli",
+  "bn": "ব্রাইডাল টিকলি",
+  "cat": "jewellery",
+  "desc": "Matches the bridal stone necklace.",
+  "descBn": "ব্রাইডাল পাথরের নেকলেসের সাথে মেলানো।",
+  "origin": "India",
+  "fabric": "Gold-tone alloy, glass stones. Imitation jewellery",
+  "fabricBn": "গোল্ড-টোন অ্যালয়, কাচের পাথর। ইমিটেশন গয়না",
+  "art": {
+   "kind": "tikli",
+   "a": "#a80f3c",
+   "b": "#e2ab3a",
+   "c": "#127a57",
+   "motif": "dots"
+  },
+  "flags": [
+   "bridal"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 780,
+    "was": 0,
+    "stock": 9
+   }
+  ]
+ },
+ {
+  "id": "halo-stone-ring",
+  "en": "Halo stone ring",
+  "bn": "হ্যালো পাথরের আংটি",
+  "cat": "jewellery",
+  "desc": "One big green stone, twelve small ones around it.",
+  "descBn": "মাঝে বড় সবুজ পাথর, চারপাশে বারোটি ছোট।",
+  "origin": "India",
+  "fabric": "Gold-tone alloy, adjustable. Imitation jewellery",
+  "fabricBn": "গোল্ড-টোন অ্যালয়, সাইজ বাড়ানো-কমানো যায়। ইমিটেশন গয়না",
+  "art": {
+   "kind": "ring",
+   "a": "#127a57",
+   "b": "#e2ab3a",
+   "c": "#f6ecdf",
+   "motif": "dots"
+  },
+  "flags": [],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Free size",
+    "price": 450,
+    "was": 0,
+    "stock": 20
+   }
+  ]
+ },
+ {
+  "id": "matte-lipstick",
+  "en": "Everyday matte lipstick",
+  "bn": "এভরিডে ম্যাট লিপস্টিক",
+  "cat": "cosmetics",
+  "desc": "Soft matte colour in three shades that suit deshi skin.",
+  "descBn": "দেশি ত্বকে মানানসই তিনটি ম্যাট শেড।",
+  "origin": "India",
+  "fabric": "3.5 g. Expiry date is printed on the pack",
+  "fabricBn": "৩.৫ গ্রাম। মেয়াদ প্যাকেটে লেখা আছে",
+  "art": {
+   "kind": "lipstick",
+   "a": "#b5173c",
+   "b": "#2a1a24",
+   "c": "#e7b23c",
+   "motif": "dots"
+  },
+  "flags": [
+   "new"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Brick red",
+    "price": 690,
+    "was": 0,
+    "stock": 14
+   },
+   {
+    "label": "Rani pink",
+    "price": 690,
+    "was": 0,
+    "stock": 12
+   },
+   {
+    "label": "Nude rose",
+    "price": 690,
+    "was": 0,
+    "stock": 4
+   }
+  ]
+ },
+ {
+  "id": "rose-blush-compact",
+  "en": "Rose blush compact",
+  "bn": "রোজ ব্লাশ কম্প্যাক্ট",
+  "cat": "cosmetics",
+  "desc": "A pressed blush that builds up softly.",
+  "descBn": "হালকা থেকে গাঢ়, নিজের মতো করে লাগান।",
+  "origin": "India",
+  "fabric": "6 g, with mirror. Expiry date is printed on the pack",
+  "fabricBn": "৬ গ্রাম, আয়না সহ। মেয়াদ প্যাকেটে লেখা আছে",
+  "art": {
+   "kind": "compact",
+   "a": "#e58a94",
+   "b": "#7a2440",
+   "c": "#ffffff",
+   "motif": "floral"
+  },
+  "flags": [],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Rose",
+    "price": 850,
+    "was": 980,
+    "stock": 10
+   },
+   {
+    "label": "Peach",
+    "price": 850,
+    "was": 980,
+    "stock": 8
+   }
+  ]
+ },
+ {
+  "id": "satin-foundation",
+  "en": "Satin finish foundation",
+  "bn": "স্যাটিন ফিনিশ ফাউন্ডেশন",
+  "cat": "cosmetics",
+  "desc": "Light, buildable cover with a natural finish.",
+  "descBn": "হালকা কভারেজ, স্বাভাবিক ফিনিশ।",
+  "origin": "India",
+  "fabric": "30 ml. Expiry date is printed on the pack",
+  "fabricBn": "৩০ মিলি। মেয়াদ প্যাকেটে লেখা আছে",
+  "art": {
+   "kind": "bottle",
+   "a": "#d9a377",
+   "b": "#5a2036",
+   "c": "#ffffff",
+   "motif": "dots"
+  },
+  "flags": [],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Light",
+    "price": 1450,
+    "was": 0,
+    "stock": 6
+   },
+   {
+    "label": "Medium",
+    "price": 1450,
+    "was": 0,
+    "stock": 9
+   },
+   {
+    "label": "Tan",
+    "price": 1450,
+    "was": 0,
+    "stock": 7
+   }
+  ]
+ },
+ {
+  "id": "kajal-duo",
+  "en": "Kajal duo",
+  "bn": "কাজল ডুও",
+  "cat": "cosmetics",
+  "desc": "One black, one teal, both smooth to draw.",
+  "descBn": "একটি কালো, একটি টিল, টানতে মসৃণ।",
+  "origin": "India",
+  "fabric": "2 pencils, black and teal. Expiry date is printed on the pack",
+  "fabricBn": "২টি পেন্সিল, কালো ও টিল। মেয়াদ প্যাকেটে লেখা আছে",
+  "art": {
+   "kind": "kajal",
+   "a": "#1d1a22",
+   "b": "#0b5c70",
+   "c": "#ffffff",
+   "motif": "dots"
+  },
+  "flags": [],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Set of 2",
+    "price": 420,
+    "was": 0,
+    "stock": 20
+   }
+  ]
+ },
+ {
+  "id": "nail-colour-trio",
+  "en": "Nail colour trio",
+  "bn": "নেইল পলিশ ট্রিও",
+  "cat": "cosmetics",
+  "desc": "Rani, wine and marigold in one box.",
+  "descBn": "রানি, ওয়াইন ও গাঁদা, এক বাক্সে।",
+  "origin": "Pakistan",
+  "fabric": "3 x 8 ml. Expiry date is printed on the pack",
+  "fabricBn": "৩ x ৮ মিলি। মেয়াদ প্যাকেটে লেখা আছে",
+  "art": {
+   "kind": "polish",
+   "a": "#c81e63",
+   "b": "#6d1440",
+   "c": "#e39a1f",
+   "motif": "dots"
+  },
+  "flags": [
+   "festive"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "Set of 3",
+    "price": 540,
+    "was": 620,
+    "stock": 11
+   }
+  ]
+ },
+ {
+  "id": "festive-eye-palette",
+  "en": "Festive eye palette",
+  "bn": "ফেস্টিভ আই প্যালেট",
+  "cat": "cosmetics",
+  "desc": "Mattes for day, shimmer for the biye bari.",
+  "descBn": "দিনের জন্য ম্যাট, বিয়েবাড়ির জন্য শিমার।",
+  "origin": "India",
+  "fabric": "12 shades. Expiry date is printed on the pack",
+  "fabricBn": "১২টি শেড। মেয়াদ প্যাকেটে লেখা আছে",
+  "art": {
+   "kind": "palette",
+   "a": "#b3486a",
+   "b": "#2a1a24",
+   "c": "#e2ab3a",
+   "motif": "dots"
+  },
+  "flags": [
+   "festive"
+  ],
+  "lead": 0,
+  "sizes": [
+   {
+    "label": "12 shades",
+    "price": 1650,
+    "was": 1900,
+    "stock": 7
+   }
+  ]
+ }
+]
